@@ -7,6 +7,7 @@ jest.mock("./../../../src/infrastructure/logger", () =>
 jest.mock("login.dfe.api-client/invitations");
 jest.mock("login.dfe.api-client/users");
 jest.mock("login.dfe.policy-engine");
+jest.mock("sanitize-html", () => jest.fn((html) => `sanitized: ${html}`));
 jest.mock("login.dfe.api-client/services", () => {
   return {
     getServiceRaw: jest.fn(),
@@ -20,6 +21,7 @@ const {
   getInvitationOrganisationsRaw,
 } = require("login.dfe.api-client/invitations");
 const PolicyEngine = require("login.dfe.policy-engine");
+const sanitizeHtml = require("sanitize-html");
 const {
   getUserServiceRaw,
   getUserOrganisationsWithServicesRaw,
@@ -193,6 +195,30 @@ describe("when displaying the associate roles view", () => {
       by: { serviceId: "service1" },
     });
   });
+
+  it.each(['"><script>alert(1)</script>', "<img src=x onerror=alert(1)>"])(
+    "then it should sanitize the service confirmation message %s",
+    async (message) => {
+      const serviceDetails = {
+        id: "service1",
+        name: "service name",
+        relyingParty: {
+          params: {
+            serviceConfirmMessage: message,
+          },
+        },
+      };
+      getServiceRaw.mockReturnValue(serviceDetails);
+
+      await getAssociateRoles(req, res);
+
+      expect(sanitizeHtml).toHaveBeenCalledWith(message);
+      expect(res.render.mock.calls[0][1]).toMatchObject({
+        serviceDetails,
+        sanitizedServiceConfirmMessage: `sanitized: ${message}`,
+      });
+    },
+  );
 
   it("then it should get current users roles if editing service", async () => {
     req.session.user.isAddService = false;

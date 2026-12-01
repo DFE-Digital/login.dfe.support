@@ -9,7 +9,6 @@ const http = require("http");
 const https = require("https");
 const path = require("path");
 const helmet = require("helmet");
-const sanitization = require("login.dfe.express-helpers/sanitization");
 const moment = require("moment");
 const flash = require("login.dfe.express-flash-2");
 const setCorrelationId = require("express-mw-correlation-id");
@@ -25,6 +24,7 @@ const config = require("./infrastructure/config");
 const logger = require("./infrastructure/logger");
 const configSchema = require("./infrastructure/config/schema");
 const { isServiceCreator } = require("./infrastructure/utils");
+const requestSanitization = require("./infrastructure/requestSanitization");
 const { setupApi } = require("login.dfe.api-client/api/setup");
 const { setupEncryption } = require("login.dfe.api-client/encryption");
 const packageConfig = require("../package.json");
@@ -250,27 +250,7 @@ const init = async () => {
     ignoredMethods: ["GET", "HEAD", "OPTIONS"],
   });
 
-  app.use(
-    sanitization({
-      sanitizer: (key, value) => {
-        const fieldToNotSanitize = [
-          "email-subject",
-          "email-contents",
-          "criteria",
-          "email",
-          "firstName",
-          "lastName",
-          "reason",
-        ];
-        if (
-          fieldToNotSanitize.find((x) => x.toLowerCase() === key.toLowerCase())
-        ) {
-          return value;
-        }
-        return sanitization.defaultSanitizer(key, value);
-      },
-    }),
-  );
+  app.use(requestSanitization);
 
   app.set("view engine", "ejs");
   app.set("views", path.resolve(__dirname, "app"));

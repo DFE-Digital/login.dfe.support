@@ -1,4 +1,5 @@
 const _ = require("lodash");
+const sanitizeHtml = require("sanitize-html");
 const { getServiceRaw } = require("login.dfe.api-client/services");
 const {
   getInvitationOrganisationsRaw,
@@ -53,6 +54,11 @@ const getViewModel = async (req) => {
       req.id,
     );
   const serviceRoles = policyEngineResult[0].rolesAvailableToUser;
+  const serviceConfirmMessage =
+    serviceDetails?.relyingParty?.params?.serviceConfirmMessage;
+  const sanitizedServiceConfirmMessage = serviceConfirmMessage
+    ? sanitizeHtml(serviceConfirmMessage)
+    : undefined;
   const selectedRoles = req.session.user.services
     ? req.session.user.services.find((x) => x.serviceId === req.params.sid)
     : [];
@@ -70,6 +76,7 @@ const getViewModel = async (req) => {
     organisationDetails,
     selectedRoles,
     serviceDetails,
+    sanitizedServiceConfirmMessage,
     serviceRoles: serviceRoles.sort((a, b) => a.name.localeCompare(b.name)),
     currentService,
     totalNumberOfServices,
