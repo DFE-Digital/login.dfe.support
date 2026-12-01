@@ -4,7 +4,10 @@ jest.mock("./../../../src/infrastructure/config", () =>
 jest.mock("./../../../src/infrastructure/logger", () =>
   require("./../../utils").loggerMockFactory(),
 );
-jest.mock("login.dfe.policy-engine");
+jest.mock("./../../../src/infrastructure/policyEngine", () => ({
+  getPolicyApplicationResultsForUser: jest.fn(),
+  validate: jest.fn(),
+}));
 jest.mock("login.dfe.api-client/services", () => ({
   getServiceRaw: jest.fn(),
 }));
@@ -18,6 +21,12 @@ jest.mock("login.dfe.api-client/invitations", () => ({
 }));
 
 const { getRequestMock, getResponseMock } = require("./../../utils");
+const { getServiceRaw } = require("login.dfe.api-client/services");
+const {
+  getUserOrganisationsWithServicesRaw,
+} = require("login.dfe.api-client/users");
+const policyEngine = require("./../../../src/infrastructure/policyEngine");
+const sanitizeHtml = require("sanitize-html");
 const res = getResponseMock();
 
 describe("when selecting the roles for a service", () => {
@@ -25,10 +34,6 @@ describe("when selecting the roles for a service", () => {
   let postAssociateRoles;
 
   beforeEach(() => {
-    const { getServiceRaw } = require("login.dfe.api-client/services");
-    const {
-      getUserOrganisationsWithServicesRaw,
-    } = require("login.dfe.api-client/users");
     getServiceRaw
       .mockReset()
       .mockResolvedValue({ relyingParty: { client_id: "someService" } });
@@ -40,6 +45,10 @@ describe("when selecting the roles for a service", () => {
         },
       },
     ]);
+    policyEngine.validate.mockReset().mockResolvedValue([]);
+    policyEngine.getPolicyApplicationResultsForUser
+      .mockReset()
+      .mockResolvedValue([{ rolesAvailableToUser: [] }]);
 
     req = getRequestMock({
       params: {
@@ -102,4 +111,34 @@ describe("when selecting the roles for a service", () => {
       `/users/${req.params.uid}/organisations`,
     );
   });
+
+  it.each(['"><script>alert(1)</script>', "<img src=x onerror=alert(1)>"])(
+    "then it should sanitize the service confirmation message on validation failure: %s",
+    async (message) => {
+      const serviceDetails = {
+        relyingParty: {
+          client_id: "someService",
+          params: { serviceConfirmMessage: message },
+        },
+      };
+      getServiceRaw.mockResolvedValue(serviceDetails);
+      req.body.role = "selected-role";
+      policyEngine.validate.mockResolvedValue([{ message: "Invalid role" }]);
+
+      await postAssociateRoles(req, res);
+
+      expect(res.render).toHaveBeenCalledWith(
+        "users/views/associateRoles",
+        expect.objectContaining({
+          sanitizedServiceConfirmMessage: sanitizeHtml(message),
+        }),
+      );
+      expect(
+        res.render.mock.calls[0][1].sanitizedServiceConfirmMessage,
+      ).not.toContain("alert(1)");
+      expect(
+        res.render.mock.calls[0][1].sanitizedServiceConfirmMessage,
+      ).not.toContain("onerror=");
+    },
+  );
 });
