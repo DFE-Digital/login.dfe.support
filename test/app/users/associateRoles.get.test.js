@@ -128,6 +128,36 @@ describe("when displaying the associate roles view", () => {
     expect(res.render.mock.calls[0][0]).toBe("users/views/associateRoles");
   });
 
+  it("then it should display checkrecordteacher when roles are available", async () => {
+    getUserOrganisationsWithServicesRaw.mockReturnValueOnce([
+      {
+        organisation: {
+          id: "88a1ed39-5a98-43da-b66e-78e564ea72b0",
+          category: { id: "054" },
+        },
+      },
+    ]);
+    getServiceRaw.mockReturnValueOnce({
+      id: "service1",
+      relyingParty: { client_id: "checkrecordteacher" },
+    });
+    policyEngine.getPolicyApplicationResultsForUser.mockReturnValueOnce([
+      {
+        id: "service1",
+        rolesAvailableToUser: [{ id: "role1", name: "Role 1" }],
+      },
+    ]);
+
+    await getAssociateRoles(req, res);
+
+    expect(res.render).toHaveBeenCalledWith(
+      "users/views/associateRoles",
+      expect.objectContaining({
+        serviceRoles: [{ id: "role1", name: "Role 1" }],
+      }),
+    );
+  });
+
   it("then it should include csrf token", async () => {
     await getAssociateRoles(req, res);
 

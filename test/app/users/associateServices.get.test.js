@@ -239,6 +239,76 @@ describe("when displaying the associate service view", () => {
     });
   });
 
+  it("then it should include checkrecordteacher when no roles are available", async () => {
+    getUserOrganisationsWithServicesRaw.mockReturnValueOnce([
+      {
+        organisation: {
+          id: "88a1ed39-5a98-43da-b66e-78e564ea72b0",
+          category: { id: "054" },
+        },
+      },
+    ]);
+    getAllServices.mockReturnValue({
+      services: [
+        {
+          id: "checkrecordteacher",
+          isExternalService: true,
+          relyingParty: { client_id: "checkrecordteacher" },
+        },
+      ],
+    });
+    getAllServicesForUserInOrg.mockReturnValue([]);
+    policyEngine.getPolicyApplicationResultsForUser.mockReturnValue([
+      {
+        id: "checkrecordteacher",
+        serviceAvailableToUser: true,
+        rolesAvailableToUser: [],
+      },
+    ]);
+
+    await getAssociateServices(req, res);
+
+    expect(res.render.mock.calls[0][1].services).toHaveLength(1);
+    expect(res.render.mock.calls[0][1].services[0].id).toBe(
+      "checkrecordteacher",
+    );
+  });
+
+  it("then it should include checkrecordteacher when roles are available", async () => {
+    getUserOrganisationsWithServicesRaw.mockReturnValueOnce([
+      {
+        organisation: {
+          id: "88a1ed39-5a98-43da-b66e-78e564ea72b0",
+          category: { id: "054" },
+        },
+      },
+    ]);
+    getAllServices.mockReturnValue({
+      services: [
+        {
+          id: "checkrecordteacher",
+          isExternalService: true,
+          relyingParty: { client_id: "checkrecordteacher" },
+        },
+      ],
+    });
+    getAllServicesForUserInOrg.mockReturnValue([]);
+    policyEngine.getPolicyApplicationResultsForUser.mockReturnValue([
+      {
+        id: "checkrecordteacher",
+        serviceAvailableToUser: true,
+        rolesAvailableToUser: [{ id: "role1", name: "Role 1" }],
+      },
+    ]);
+
+    await getAssociateServices(req, res);
+
+    expect(res.render.mock.calls[0][1].services).toHaveLength(1);
+    expect(res.render.mock.calls[0][1].services[0].id).toBe(
+      "checkrecordteacher",
+    );
+  });
+
   it("then it should exclude services with isHiddenForSupport: true", async () => {
     getAllServices.mockReturnValue({
       services: [
