@@ -75,7 +75,11 @@
     <% if (organisation.ukprn) { %>
         <div class="govuk-summary-list__row">
             <dt class="govuk-summary-list__key govuk-!-padding-0">UKPRN:</dt>
-            <dd class="govuk-summary-list__value govuk-!-padding-0"><%= organisation.ukprn %></dd>    
+             <% if (organisation.category.id !== '054') { %>
+                <dd class="govuk-summary-list__value govuk-!-padding-0"><%=organisation.ukprn%></dd>
+            <%}else {%>
+                <dd class="govuk-summary-list__value govuk-!-padding-0"><a class="govuk-link" href="https://ukrlp.education.gov.uk/search/provider/<%=organisation.ukprn%>" target="_blank"><%=organisation.ukprn%></a></dd>
+            <% } %>        
         </div>
     <% } %>
 
