@@ -43,7 +43,10 @@ const getSecureAccess = require("./getSecureAccessDetails");
 const postUpdateAuditLog = require("./postUpdateAuditLog");
 const getManageConsoleServices = require("./getManageConsoleServices");
 const postManageConsoleRoles = require("./postManageConsoleRoles");
-const { getManageConsoleRoles } = require("./getManageConsoleRoles");
+const {
+  getManageConsoleRoles,
+  postInternalManageRole,
+} = require("./getManageConsoleRoles");
 const {
   get: getAssociateServices,
   post: postAssociateServices,
@@ -166,6 +169,11 @@ const users = (csrf) => {
     "/:uid/add-manage-console-roles/:sid",
     csrf,
     asyncWrapper(postManageConsoleRoles),
+  );
+  router.post(
+    "/:uid/internal-manage-role",
+    csrf,
+    asyncWrapper(postInternalManageRole),
   );
 
   router.get(
