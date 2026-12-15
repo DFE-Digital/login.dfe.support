@@ -48,6 +48,7 @@ const {
   getServiceRolesRaw,
 } = require("login.dfe.api-client/services");
 const {
+  getUserRaw,
   getUserServiceRaw,
   getUserOrganisationsRaw,
   addOrganisationToUser,
@@ -312,6 +313,10 @@ describe("when working with the internal service configuration manager role", ()
         body: { action: "grant" },
       });
       res = getResponseMock();
+      getUserRaw.mockResolvedValue({
+        sub: "target-1",
+        email: "target@unit.test",
+      });
     });
 
     it("returns 401 and changes nothing when the support user does not hold the role", async () => {
@@ -345,7 +350,7 @@ describe("when working with the internal service configuration manager role", ()
       expect(addOrganisationToUser).not.toHaveBeenCalled();
       expect(addServiceToUser).not.toHaveBeenCalled();
       expect(logger.audit).toHaveBeenCalledWith(
-        "actor@unit.test granted Manage - Internal Service Configuration Manager for user target-1",
+        "actor@unit.test granted the Manage - Internal Service Configuration Manager role to target@unit.test",
         {
           type: "support",
           subType: "user-service-updated",
@@ -385,7 +390,7 @@ describe("when working with the internal service configuration manager role", ()
         serviceRoleIds: ["other-role-id"],
       });
       expect(logger.audit).toHaveBeenCalledWith(
-        "actor@unit.test removed Manage - Internal Service Configuration Manager for user target-1",
+        "actor@unit.test removed the Manage - Internal Service Configuration Manager role from target@unit.test",
         expect.objectContaining({
           subType: "user-service-updated",
           editedFields: [

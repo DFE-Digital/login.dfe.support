@@ -3,6 +3,7 @@ const logger = require("../../infrastructure/logger");
 const { sendResult } = require("../../infrastructure/utils");
 const { getUserDetailsById } = require("./utils");
 const {
+  getUserRaw,
   getUserServiceRaw,
   getUserOrganisationsRaw,
   addOrganisationToUser,
@@ -187,8 +188,12 @@ const postInternalManageRole = async (req, res) => {
   }
 
   const outcome = isGrant ? "granted" : "removed";
+  const targetEmail = (await getUserRaw({ by: { id: uid } }))?.email ?? uid;
+  const auditMessage = isGrant
+    ? `${req.user.email} granted the ${role.name} role to ${targetEmail}`
+    : `${req.user.email} removed the ${role.name} role from ${targetEmail}`;
   // "user-service-updated" is already shown with its message on the audit page.
-  logger.audit(`${req.user.email} ${outcome} ${role.name} for user ${uid}`, {
+  logger.audit(auditMessage, {
     type: "support",
     subType: "user-service-updated",
     userId: req.user.sub,
