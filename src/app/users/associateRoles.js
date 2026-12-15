@@ -101,10 +101,13 @@ const get = async (req, res) => {
   }
 
   const model = await getViewModel(req);
-  if (
-    model.organisationDetails?.organisation?.category?.id === "054" &&
-    model.serviceDetails?.relyingParty?.client_id !== "ukRlp"
-  ) {
+  const isRestrictedOrganisation =
+    model.organisationDetails?.organisation?.category?.id === "054";
+  const clientId = model.serviceDetails?.relyingParty?.client_id;
+  const isSupportedService =
+    clientId === "ukRlp" || clientId === "checkrecordteacher";
+
+  if (isRestrictedOrganisation && !isSupportedService) {
     return res.redirect(`/users/${userId}/organisations/${req.params.orgId}`);
   }
   return res.render("users/views/associateRoles", model);
@@ -125,9 +128,13 @@ const post = async (req, res) => {
   const orgForGuard = userOrgsForGuard?.find(
     (x) => x.organisation.id === req.params.orgId,
   );
+  const isRestrictedOrganisation =
+    orgForGuard?.organisation?.category?.id === "054";
+  const clientId = serviceForGuard?.relyingParty?.client_id;
   if (
-    orgForGuard?.organisation?.category?.id === "054" &&
-    serviceForGuard?.relyingParty?.client_id !== "ukRlp"
+    isRestrictedOrganisation &&
+    clientId !== "ukRlp" &&
+    clientId !== "checkrecordteacher"
   ) {
     return res.redirect(`/users/${userId}/organisations/${req.params.orgId}`);
   }

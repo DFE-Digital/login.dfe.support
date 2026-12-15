@@ -41,7 +41,12 @@ const getAllAvailableServices = async (req, organisationCategoryId) => {
   );
 
   if (organisationCategoryId === "054") {
-    return available.filter((svc) => svc.relyingParty?.client_id === "ukRlp");
+    return available.filter((service) => {
+      const clientId = service.relyingParty?.client_id;
+      if (clientId === "ukRlp" || clientId === "checkrecordteacher") {
+        return true;
+      }
+    });
   }
   return available;
 };

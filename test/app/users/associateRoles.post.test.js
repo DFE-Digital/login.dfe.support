@@ -76,6 +76,30 @@ describe("when selecting the roles for a service", () => {
     );
   });
 
+  it("then it should allow checkrecordteacher for a category 054 organisation", async () => {
+    const { getServiceRaw } = require("login.dfe.api-client/services");
+    const {
+      getUserOrganisationsWithServicesRaw,
+    } = require("login.dfe.api-client/users");
+    getServiceRaw.mockResolvedValue({
+      relyingParty: { client_id: "checkrecordteacher" },
+    });
+    getUserOrganisationsWithServicesRaw.mockResolvedValue([
+      {
+        organisation: {
+          id: req.params.orgId,
+          category: { id: "054" },
+        },
+      },
+    ]);
+
+    await postAssociateRoles(req, res);
+
+    expect(res.redirect).toHaveBeenCalledWith(
+      `/users/${req.params.uid}/organisations/${req.params.orgId}/confirm`,
+    );
+  });
+
   it("then it should redirect to the next service if one exists", async () => {
     req.session.user.services = [
       {
