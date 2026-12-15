@@ -43,11 +43,13 @@ const paginationModel = {
                 <dd class="govuk-summary-list__value govuk-!-static-padding-0"><%= user.loginsInPast12Months.successful %></dd>
             </div>         
         </dl>
+    </div>
+    <div class="govuk-grid-column-full">
         <% if (locals.internalRole && internalRole.role) { %>
             <h2 class="govuk-heading-m">Internal roles</h2>
             <dl class="govuk-summary-list">
                 <div class="govuk-summary-list__row">
-                    <dt class="govuk-summary-list__key"><%= internalRole.role.name %></dt>
+                    <dt class="govuk-summary-list__key govuk-!-width-two-thirds"><%= internalRole.role.name %></dt>
                     <dd class="govuk-summary-list__value"><%= internalRole.isHeldByUser ? 'Yes' : 'No' %></dd>
                     <% if (internalRole.canChange) { %>
                         <dd class="govuk-summary-list__actions">
