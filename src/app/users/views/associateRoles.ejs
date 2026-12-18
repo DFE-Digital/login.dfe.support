@@ -1,13 +1,13 @@
 <div class="govuk-width-container">
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
-            <% if (locals.serviceDetails.relyingParty && locals.serviceDetails.relyingParty.params && locals.serviceDetails.relyingParty.params.serviceConfirmMessage) { %>
+            <% if (locals.sanitizedServiceConfirmMessage) { %>
                 <div class="notice" style="margin-top: 1.25em;">
                     <i class="icon icon-important">
                         <span class="visually-hidden">Warning</span>
                     </i>
                     <strong class="bold-small">
-                        <%- locals.serviceDetails.relyingParty.params.serviceConfirmMessage %>
+                        <%- locals.sanitizedServiceConfirmMessage %>
                     </strong>
                 </div>
             <% } %>

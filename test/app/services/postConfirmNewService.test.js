@@ -220,6 +220,35 @@ describe("when displaying the post create new service", () => {
     expect(testReq.session.createServiceData).toBe(undefined);
   });
 
+  it("should preserve URL special characters when saving a service", async () => {
+    const homeUrl = 'https://home.test/path?query="quoted"&markup=<value>';
+    const postPasswordResetUrl =
+      'https://reset.test/path?query="quoted"&markup=<value>';
+    const redirectUri =
+      'https://redirect.test/path?query="quoted"&markup=<value>';
+    const logoutRedirectUri =
+      'https://logout.test/path?query="quoted"&markup=<value>';
+    req.session.createServiceData = {
+      ...standardServiceData,
+      homeUrl,
+      postPasswordResetUrl,
+      service: {
+        redirectUris: [redirectUri],
+        postLogoutRedirectUris: [logoutRedirectUri],
+      },
+    };
+    createServiceRaw.mockResolvedValue({ id: "new-service-id" });
+
+    await postConfirmNewService(req, res);
+
+    expect(createServiceRaw.mock.calls[0][0].relyingParty).toMatchObject({
+      serviceHome: homeUrl,
+      postResetUrl: postPasswordResetUrl,
+      redirectUris: [redirectUri],
+      postLogoutRedirectUris: [logoutRedirectUri],
+    });
+  });
+
   it("should should not try to encrypt an empty apiSecret", async () => {
     req.session.createServiceData.apiSecret = "";
     createServiceRaw.mockResolvedValue({ id: "new-service-id" });

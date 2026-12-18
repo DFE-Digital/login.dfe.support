@@ -98,6 +98,32 @@ describe("when displaying the post choose service type screen", () => {
     expect(sendResult).toHaveBeenCalledTimes(0);
   });
 
+  it("should preserve URL special characters in the session", async () => {
+    const homeUrl = 'https://test-url.com/path?query="quoted"&markup=<value>';
+    const postPasswordResetUrl =
+      'https://test-url.com/reset?query="quoted"&markup=<value>';
+    const redirectUri =
+      'https://test-url.com/callback?query="quoted"&markup=<value>';
+    const logoutRedirectUri =
+      'https://test-url.com/logout?query="quoted"&markup=<value>';
+    req.body.homeUrl = homeUrl;
+    req.body.postPasswordResetUrl = postPasswordResetUrl;
+    req.body.redirect_uris = redirectUri;
+    req.body.post_logout_redirect_uris = logoutRedirectUri;
+
+    await postServiceUrlsAndResponseType(req, res);
+
+    expect(req.session.createServiceData).toMatchObject({
+      homeUrl,
+      postPasswordResetUrl,
+      service: {
+        redirectUris: [redirectUri],
+        postLogoutRedirectUris: [logoutRedirectUri],
+      },
+    });
+    expect(res.redirect).toHaveBeenCalledWith("confirm-new-service");
+  });
+
   it("should redirect to the service urls and response type page on success with multiple redirect and logout redirect urls", async () => {
     // If multiple are entered in the form, it gets sent as an array instead of a single value
     // This test makes sure the rest of the form handles the data in both forms correctly
