@@ -13,11 +13,17 @@ jest.mock("./../../../src/app/users/utils", () => ({
 jest.mock("login.dfe.api-client/services", () => ({
   getPaginatedServicesRaw: jest.fn(),
 }));
+jest.mock("./../../../src/app/users/getManageConsoleRoles", () => ({
+  getInternalRoleStatus: jest.fn(),
+}));
 const getManageConsoleServices = require("./../../../src/app/users/getManageConsoleServices");
 const { sendResult } = require("./../../../src/infrastructure/utils");
 const { getAllServices } = require("../../../src/app/services/utils");
 const { getPaginatedServicesRaw } = require("login.dfe.api-client/services");
 const { getUserDetailsById } = require("./../../../src/app/users/utils");
+const {
+  getInternalRoleStatus,
+} = require("./../../../src/app/users/getManageConsoleRoles");
 
 describe("When retrieving manage console services for a user", () => {
   let req;
@@ -118,6 +124,14 @@ describe("When retrieving manage console services for a user", () => {
 
     getPaginatedServicesRaw.mockReset();
     getPaginatedServicesRaw.mockReturnValue(pageOfServices);
+
+    getInternalRoleStatus.mockReset();
+    getInternalRoleStatus.mockResolvedValue({
+      role: { id: "internal-role-id", name: "Internal role" },
+      isHeldByUser: true,
+      canChange: false,
+      targetManageService: null,
+    });
   });
 
   it("should call getUserDetails", async () => {
@@ -200,4 +214,20 @@ describe("When retrieving manage console services for a user", () => {
     });
   });
 
+  it("should pass the internal role status for the support user and the viewed user to the view", async () => {
+    req.user.sub = "support-user-1";
+
+    await getManageConsoleServices(req, res);
+
+    expect(getInternalRoleStatus).toHaveBeenCalledWith(
+      "support-user-1",
+      "user1",
+    );
+    expect(sendResult.mock.calls[0][3].internalRole).toEqual({
+      role: { id: "internal-role-id", name: "Internal role" },
+      isHeldByUser: true,
+      canChange: false,
+      targetManageService: null,
+    });
+  });
 });

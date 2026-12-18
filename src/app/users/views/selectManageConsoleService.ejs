@@ -44,6 +44,28 @@ const paginationModel = {
             </div>         
         </dl>
     </div>
+    <div class="govuk-grid-column-full">
+        <% if (locals.internalRole && internalRole.role) { %>
+            <h2 class="govuk-heading-m">Internal roles</h2>
+            <dl class="govuk-summary-list">
+                <div class="govuk-summary-list__row">
+                    <dt class="govuk-summary-list__key govuk-!-width-two-thirds"><%= internalRole.role.name %></dt>
+                    <dd class="govuk-summary-list__value"><%= internalRole.isHeldByUser ? 'Yes' : 'No' %></dd>
+                    <% if (internalRole.canChange) { %>
+                        <dd class="govuk-summary-list__actions">
+                            <form method="post" action="internal-manage-role">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                                <input type="hidden" name="action" value="<%= internalRole.isHeldByUser ? 'remove' : 'grant' %>" />
+                                <button type="submit" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" data-module="govuk-button">
+                                    <%= internalRole.isHeldByUser ? 'Remove' : 'Grant' %>
+                                </button>
+                            </form>
+                        </dd>
+                    <% } %>
+                </div>
+            </dl>
+        <% } %>
+    </div>
     <% if (pageOfServices.services.length > 0) { %>
         <%- include('../../sharedViews/paginationNew', paginationModel); %>
         <table class="govuk-table">

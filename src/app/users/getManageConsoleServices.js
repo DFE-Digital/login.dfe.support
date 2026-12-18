@@ -3,6 +3,7 @@ const { getAllServices } = require("../services/utils");
 const { getPaginatedServicesRaw } = require("login.dfe.api-client/services");
 const { dateFormat } = require("../helpers/dateFormatterHelper");
 const { getUserDetailsById } = require("./utils");
+const { getInternalRoleStatus } = require("./getManageConsoleRoles");
 
 const buildModel = async (req) => {
   const user = await getUserDetailsById(req.params.uid, req);
@@ -31,6 +32,11 @@ const buildModel = async (req) => {
     pageNumber: page,
   })) ?? { services: [] };
 
+  const internalRole = await getInternalRoleStatus(
+    req.user.sub,
+    req.params.uid,
+  );
+
   const model = {
     csrfToken: req.csrfToken(),
     currentPage: "users",
@@ -42,6 +48,7 @@ const buildModel = async (req) => {
     numberOfPages,
     numberOfResultsOnPage,
     totalNumberOfResults,
+    internalRole,
   };
 
   return model;
